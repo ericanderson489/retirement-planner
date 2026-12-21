@@ -148,15 +148,29 @@ function Debts({ debts, onDebtsChange }: DebtsProps) {
   }
 
   function removeDebt(id: string) {
-    onDebtsChange(debts.filter((debt) => debt.id !== id));
+    const debt = debts.find(item => item.id === id);
+
+    if (!debt) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to remove "${debt.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    onDebtsChange(
+      debts.filter(item => item.id !== id)
+    );
 
     if (editingId === id) {
       resetForm();
     }
   }
 
+
   return (
     <section className="debts-page">
+
       <p>Track outstanding balances and monthly debt payments.</p>
 
 
@@ -356,38 +370,78 @@ function Debts({ debts, onDebtsChange }: DebtsProps) {
         <p>No debts added yet.</p>
       ) : (
         <div className="debt-list">
+
           {debts.map((debt) => (
             <article className="debt-card" key={debt.id}>
-              <div>
-                <h3>{debt.name}</h3>
-                <p>
-                  {debtTypes.find((item) => item.value === debt.type)
-                    ?.label ?? debt.type}
-                </p>
-                <p>Annual interest rate: {debt.interestRate}%</p>
-                <p>
-                  Monthly payment: {formatCurrency(debt.monthlyPayment)}
-                </p>
+
+              <div className="debt-card-header">
+                <div>
+                  <h3>{debt.name}</h3>
+                  <p>
+                    {debtTypes.find(
+                      item => item.value === debt.type
+                    )?.label ?? debt.type}
+                  </p>
+                </div>
+
+                <strong className="debt-card-balance">
+                  {formatCurrency(debt.balance)}
+                </strong>
               </div>
+
+              <div className="debt-card-metrics">
+                <div className="debt-card-metric">
+                  <span>Interest Rate</span>
+                  <strong>{debt.interestRate.toFixed(2)}%</strong>
+                </div>
+
+                <div className="debt-card-metric">
+                  <span>Monthly Payment</span>
+                  <strong>
+                    {formatCurrency(debt.monthlyPayment)}
+                  </strong>
+                </div>
+
+                <div className="debt-card-metric">
+                  <span>Est. Monthly Interest</span>
+                  <strong>
+                    {formatCurrency(
+                      debt.balance * debt.interestRate / 1200
+                    )}
+                  </strong>
+                </div>
+              </div>
+              {debt.balance > 0 &&
+                debt.monthlyPayment <
+                debt.balance * debt.interestRate / 1200 && (
+                  <p className="debt-payment-warning">
+                    Monthly payment is below estimated monthly
+                    interest. The outstanding balance may increase.
+                  </p>
+                )}
               <div className="debt-card-actions">
-                <strong>{formatCurrency(debt.balance)}</strong>
                 <button
                   type="button"
+                  className="edit-debt-button"
                   aria-label={`Edit ${debt.name}`}
                   onClick={() => editDebt(debt)}
                 >
                   Edit
                 </button>
+
                 <button
                   type="button"
+                  className="remove-debt-button"
                   aria-label={`Remove ${debt.name}`}
                   onClick={() => removeDebt(debt.id)}
                 >
                   Remove
                 </button>
               </div>
+
             </article>
           ))}
+
         </div>
       )}
     </section>

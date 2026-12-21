@@ -70,11 +70,6 @@
   color: white;
 }
 
-.debt-card button {
-  background: #991b1b;
-  color: white;
-}
-
 .debts-page input:focus-visible,
 .debts-page select:focus-visible,
 .debts-page button:focus-visible {
@@ -93,30 +88,6 @@
   gap: 16px;
 }
 
-.debt-card {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.debt-card h3 {
-  margin: 0 0 8px;
-  overflow-wrap: anywhere;
-}
-
-.debt-card p {
-  margin: 6px 0;
-  color: #cbd5e1;
-}
-
-.debt-card-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 12px;
-}
-
 @media (max-width: 600px) {
   .debt-card {
     flex-direction: column;
@@ -126,7 +97,6 @@
     align-items: flex-start;
   }
 }
-
 
 .debt-total {
   padding: 24px;
@@ -253,4 +223,108 @@
   .debt-breakdown-amount {
     font-size: 0.8rem;
   }
+}
+
+
+.debt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background-color: #1e293b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+}
+
+.debt-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.debt-card-header h3 {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.debt-card-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.debt-card-balance {
+  font-size: 1.5rem;
+  color: #f87171;
+}
+
+.debt-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.debt-card-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.debt-card-metric span {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.debt-card-metric strong {
+  font-size: 1rem;
+}
+
+.debt-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.debt-card-actions button {
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.debt-card-actions .edit-debt-button {
+  color: #60a5fa;
+}
+
+.debt-card-actions .edit-debt-button:hover {
+  color: #93c5fd;
+}
+
+.debt-card-actions .remove-debt-button {
+  color: #f87171;
+}
+
+.debt-card-actions .remove-debt-button:hover {
+  color: #fca5a5;
+}
+
+@media (max-width: 600px) {
+  .debt-card-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+.debt-payment-warning {
+  margin: 0;
+  padding: 12px;
+  background-color: rgba(245, 158, 11, 0.08);
+  border-left: 3px solid #f59e0b;
+  border-radius: 4px;
+  color: #fbbf24;
+  font-size: 0.85rem;
 }
