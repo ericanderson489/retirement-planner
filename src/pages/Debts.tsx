@@ -38,28 +38,69 @@ function Debts({ debts, onDebtsChange }: DebtsProps) {
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const totalDebt = debts.reduce(
-    (total, debt) => total + debt.balance,0);
+    (total, debt) => total + debt.balance, 0);
   const totalMonthlyPayments = debts.reduce(
-    (total, debt) => total + debt.monthlyPayment,0);
-  function resetForm() {
-  setEditingId(null);
-  setName("");
-  setType("credit_card");
-  setBalance("");
-  setInterestRate("");
-  setMonthlyPayment("");
-  setError("");
-}
+    (total, debt) => total + debt.monthlyPayment, 0);
 
-function editDebt(debt: Debt) {
-  setEditingId(debt.id);
-  setName(debt.name);
-  setType(debt.type);
-  setBalance(String(debt.balance));
-  setInterestRate(String(debt.interestRate));
-  setMonthlyPayment(String(debt.monthlyPayment));
-  setError("");
-}
+  const estimatedMonthlyInterest = debts.reduce(
+    (total, debt) =>
+      total + debt.balance * (debt.interestRate / 100 / 12),
+    0
+  );
+
+  const weightedInterestRate = totalDebt > 0
+    ? debts.reduce(
+      (total, debt) =>
+        total + debt.balance * debt.interestRate,
+      0
+    ) / totalDebt
+    : 0;
+
+  const activeDebtCount = debts.filter(
+    debt => debt.balance > 0
+  ).length;
+
+  const debtBreakdown = debtTypes.map(type => ({
+    type: type.value,
+    label: type.label,
+    balance: debts
+      .filter(debt => debt.type === type.value)
+      .reduce((total, debt) => total + debt.balance, 0)
+  }))
+    .filter(item => item.balance > 0)
+    .sort((a, b) => b.balance - a.balance);
+  const debtColors = [
+    "#3b82f6",
+    "#14b8a6",
+    "#f59e0b",
+    "#8b5cf6",
+    "#ec4899",
+    "#06b6d4",
+    "#f97316",
+    "#84cc16",
+    "#6366f1",
+    "#ef4444",
+    "#94a3b8"
+  ];
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setType("credit_card");
+    setBalance("");
+    setInterestRate("");
+    setMonthlyPayment("");
+    setError("");
+  }
+
+  function editDebt(debt: Debt) {
+    setEditingId(debt.id);
+    setName(debt.name);
+    setType(debt.type);
+    setBalance(String(debt.balance));
+    setInterestRate(String(debt.interestRate));
+    setMonthlyPayment(String(debt.monthlyPayment));
+    setError("");
+  }
   function saveDebt(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -87,51 +128,146 @@ function editDebt(debt: Debt) {
     }
 
     const savedDebt: Debt = {
-  id: editingId ?? crypto.randomUUID(),
-  name: name.trim(),
-  type,
-  balance: numericBalance,
-  interestRate: numericRate,
-  monthlyPayment: numericPayment
-};
+      id: editingId ?? crypto.randomUUID(),
+      name: name.trim(),
+      type,
+      balance: numericBalance,
+      interestRate: numericRate,
+      monthlyPayment: numericPayment
+    };
 
-const updatedDebts = editingId !== null
-  ? debts.map((debt) =>
-      debt.id === editingId ? savedDebt : debt
-    )
-  : [...debts, savedDebt];
+    const updatedDebts = editingId !== null
+      ? debts.map((debt) =>
+        debt.id === editingId ? savedDebt : debt
+      )
+      : [...debts, savedDebt];
 
     onDebtsChange(updatedDebts);
     resetForm();
-    
+
   }
 
   function removeDebt(id: string) {
-  onDebtsChange(debts.filter((debt) => debt.id !== id));
+    onDebtsChange(debts.filter((debt) => debt.id !== id));
 
-  if (editingId === id) {
-    resetForm();
+    if (editingId === id) {
+      resetForm();
+    }
   }
-}
 
   return (
     <section className="debts-page">
       <p>Track outstanding balances and monthly debt payments.</p>
 
-      <div className="debt-summary">
+
+      <div className="debt-total">
+        <p>Total Outstanding Debt</p>
+        <h2>
+          {totalDebt.toLocaleString("en-US", {
+            style: "currency",
+            currency: "USD"
+          })}
+        </h2>
+      </div>
+
+      <div className="debt-summary-grid">
         <div className="debt-summary-card">
-          <h2>Total Debt</h2>
-          <strong>{formatCurrency(totalDebt)}</strong>
+          <h3>Monthly Payments</h3>
+          <p>
+            {totalMonthlyPayments.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD"
+            })}
+          </p>
         </div>
 
         <div className="debt-summary-card">
-          <h2>Monthly Payments</h2>
-          <strong>{formatCurrency(totalMonthlyPayments)}</strong>
+          <h3>Est. Monthly Interest</h3>
+          <p>
+            {estimatedMonthlyInterest.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD"
+            })}
+          </p>
+        </div>
+
+        <div className="debt-summary-card">
+          <h3>Weighted Interest Rate</h3>
+          <p>{weightedInterestRate.toFixed(2)}%</p>
+        </div>
+
+        <div className="debt-summary-card">
+          <h3>Active Debts</h3>
+          <p>{activeDebtCount}</p>
         </div>
       </div>
 
+
+      <div className="debt-breakdown">
+        <h2>Debt Breakdown</h2>
+
+        {totalDebt > 0 ? (
+          <>
+            <div
+              className="debt-breakdown-bar"
+              role="img"
+              aria-label="Outstanding debt by category"
+            >
+              {debtBreakdown.map((item, index) => (
+                <div
+                  key={item.type}
+                  style={{
+                    flexGrow: item.balance,
+                    backgroundColor:
+                      debtColors[index % debtColors.length]
+                  }}
+                  title={`${item.label}: ${(item.balance / totalDebt * 100).toFixed(1)
+                    }%`}
+                />
+              ))}
+            </div>
+
+            <div className="debt-breakdown-details">
+              {debtBreakdown.map((item, index) => (
+                <div
+                  className="debt-breakdown-item"
+                  key={item.type}
+                >
+                  <span
+                    className="debt-breakdown-indicator"
+                    style={{
+                      backgroundColor:
+                        debtColors[index % debtColors.length]
+                    }}
+                  />
+
+                  <span className="debt-breakdown-label">
+                    {item.label}
+                  </span>
+
+                  <span className="debt-breakdown-amount">
+                    {item.balance.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD"
+                    })}
+                  </span>
+
+                  <strong className="debt-breakdown-percentage">
+                    {(item.balance / totalDebt * 100).toFixed(1)}%
+                  </strong>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="debt-breakdown-empty">
+            No outstanding debt to display.
+          </p>
+        )}
+      </div>
+
       <h2>{editingId !== null ? "Edit Debt" : "Add Debt"}</h2>
-        <form className="debt-form" onSubmit={saveDebt}>
+      <form className="debt-form" onSubmit={saveDebt}>
         <label>
           Debt Name
           <input
@@ -205,13 +341,13 @@ const updatedDebts = editingId !== null
         )}
 
         <button type="submit">
-        {editingId !== null ? "Save Changes" : "Add Debt"}
+          {editingId !== null ? "Save Changes" : "Add Debt"}
         </button>
         {editingId !== null && (
-        <button type="button" onClick={resetForm}>
-          Cancel
-        </button>
-      )}
+          <button type="button" onClick={resetForm}>
+            Cancel
+          </button>
+        )}
       </form>
 
       <h2>Your Debts</h2>
@@ -235,18 +371,18 @@ const updatedDebts = editingId !== null
               </div>
               <div className="debt-card-actions">
                 <strong>{formatCurrency(debt.balance)}</strong>
-                  <button
-                    type="button"
-                    aria-label={`Edit ${debt.name}`}
-                    onClick={() => editDebt(debt)}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${debt.name}`}
-                    onClick={() => removeDebt(debt.id)}
-                  >
+                <button
+                  type="button"
+                  aria-label={`Edit ${debt.name}`}
+                  onClick={() => editDebt(debt)}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove ${debt.name}`}
+                  onClick={() => removeDebt(debt.id)}
+                >
                   Remove
                 </button>
               </div>

@@ -126,3 +126,131 @@
     align-items: flex-start;
   }
 }
+
+
+.debt-total {
+  padding: 24px;
+  margin: 20px 0;
+  text-align: center;
+  background-color: #1e293b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+}
+
+.debt-total p {
+  margin: 0;
+  color: #94a3b8;
+}
+
+.debt-total h2 {
+  margin: 8px 0 0;
+  color: #f87171;
+  font-size: 2rem;
+}
+
+.debt-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.debt-summary-card {
+  padding: 20px;
+  background-color: #1e293b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+}
+
+.debt-summary-card h3 {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.debt-summary-card p {
+  margin: 10px 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.debt-breakdown {
+  padding: 24px;
+  margin-bottom: 24px;
+  background-color: #1e293b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+}
+
+.debt-breakdown h2 {
+  margin: 0 0 20px;
+}
+
+.debt-breakdown-bar {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: #334155;
+}
+
+.debt-breakdown-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.debt-breakdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.debt-breakdown-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.debt-breakdown-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.debt-breakdown-amount {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.debt-breakdown-percentage {
+  min-width: 55px;
+  text-align: right;
+}
+
+.debt-breakdown-empty {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .debt-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .debt-breakdown {
+    padding: 16px;
+  }
+
+  .debt-breakdown-item {
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+
+  .debt-breakdown-amount {
+    font-size: 0.8rem;
+  }
+}
