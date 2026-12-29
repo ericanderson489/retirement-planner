@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import SimpleLineChart from "../components/SimpleLineChart";
 import { projectPortfolio, fourPercentMonthly } from "../lib/projections";
 
@@ -7,9 +7,11 @@ interface ProjectionsProps {
   expectedReturn: number;
   inflation: number;
   monthlyWithdrawal: number;
+  years?: number;
   onExpectedReturnChange: (v: number) => void;
   onInflationChange: (v: number) => void;
   onMonthlyWithdrawalChange: (v: number) => void;
+  onYearsChange?: (v: number) => void;
 }
 
 export default function Projections({
@@ -17,39 +19,56 @@ export default function Projections({
   expectedReturn,
   inflation,
   monthlyWithdrawal,
+  years = 30,
   onExpectedReturnChange,
   onInflationChange,
   onMonthlyWithdrawalChange,
+  onYearsChange,
 }: ProjectionsProps) {
-  const [years, setYears] = useState(30);
-
-  const data = projectPortfolio(
-    investmentTotal,
-    expectedReturn,
-    inflation,
-    monthlyWithdrawal,
-    years
+  const projection = useMemo(
+    () =>
+      projectPortfolio(
+        investmentTotal,
+        expectedReturn,
+        inflation,
+        monthlyWithdrawal,
+        years
+      ),
+    [investmentTotal, expectedReturn, inflation, monthlyWithdrawal, years]
   );
 
-  const fourPct = fourPercentMonthly(investmentTotal);
-  const depleted = data.some((d) => d.balance <= 0 && d.year > 0);
-  const depletionYear = depleted ? data.find((d) => d.balance <= 0)?.year : null;
+  const sustainable = fourPercentMonthly(investmentTotal);
+  const depletes = projection.some((p) => p.balance <= 0 && p.year > 0);
+  const depletionYear = projection.find((p) => p.balance <= 0)?.year;
+
+  const fmt = (n: number) =>
+    n.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    });
 
   return (
-    <section className="projections-page">
-      <h2>Portfolio Projection</h2>
-      <p className="disclaimer">
-        Simplified educational model only. Does not account for taxes, RMDs, market volatility, or sequence-of-returns risk. Not financial advice.
-      </p>
+    <section>
+      <p>Model how long your portfolio may last under simple assumptions.</p>
 
-      <div className="projection-inputs">
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: "16px",
+          margin: "24px 0",
+        }}
+      >
         <label>
           Expected annual return (%)
           <input
             type="number"
             step="0.1"
             value={(expectedReturn * 100).toFixed(1)}
-            onChange={(e) => onExpectedReturnChange(Number(e.target.value) / 100)}
+            onChange={(e) =>
+              onExpectedReturnChange(Number(e.target.value) / 100)
+            }
           />
         </label>
         <label>
@@ -65,31 +84,43 @@ export default function Projections({
           Desired monthly withdrawal ($)
           <input
             type="number"
+            min="0"
             value={monthlyWithdrawal}
-            onChange={(e) => onMonthlyWithdrawalChange(Number(e.target.value))}
+            onChange={(e) =>
+              onMonthlyWithdrawalChange(Number(e.target.value))
+            }
           />
         </label>
         <label>
           Projection years
           <input
             type="number"
-            min={1}
-            max={50}
+            min="1"
+            max="50"
             value={years}
-            onChange={(e) => setYears(Number(e.target.value))}
+            onChange={(e) => onYearsChange?.(Number(e.target.value))}
           />
         </label>
       </div>
 
-      <div className="projection-summary">
-        <p>Starting investment balance: ${investmentTotal.toLocaleString()}</p>
-        <p>4% rule monthly: ${fourPct.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
-        {depleted && depletionYear != null && (
-          <p className="warning">Portfolio projected to reach $0 in year {depletionYear}.</p>
-        )}
-      </div>
+      <p>
+        4% rule sustainable monthly: <strong>{fmt(sustainable)}</strong>
+      </p>
+      {depletes && depletionYear != null && (
+        <p style={{ color: "#f87171" }}>
+          Warning: portfolio reaches zero in year {depletionYear} under these
+          assumptions.
+        </p>
+      )}
 
-      <SimpleLineChart data={data} />
+      <SimpleLineChart data={projection} />
+
+      <p style={{ marginTop: "24px", color: "#94a3b8", fontSize: "14px" }}>
+        This is a simplified educational model (constant return,
+        inflation-adjusted end-of-year withdrawal). It does not include taxes,
+        RMDs, market volatility, or sequence-of-returns risk. Not financial
+        advice.
+      </p>
     </section>
   );
 }

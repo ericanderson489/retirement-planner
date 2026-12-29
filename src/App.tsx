@@ -1,106 +1,84 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
-import Calculator from "./components/Calculator";
 import Dashboard from "./pages/Dashboard";
-import "./App.css";
 import Portfolio from "./pages/Portfolio";
-import type { PortfolioAccount } from "./types/Portfolio";
+import Projections from "./pages/Projections";
 import { loadData, saveData } from "./lib/storage";
-import type { PlannerData, Debt } from "./types";
-import Debts from "./pages/Debts";
+import type { PlannerData, Account, Debt } from "./types";
+import "./App.css";
 
 function App() {
-  const [activePage, setActivePage] = useState<string>("Dashboard");
-  const [savings, setSavings] = useState<number>(500000);
-  const [withdrawalRate, setWithdrawalRate] = useState<number>(4);
+  const [data, setData] = useState<PlannerData>(loadData);
+  const [activePage, setActivePage] = useState("Dashboard");
 
-  
- const [plannerData, setPlannerData] = useState<PlannerData>(
-  () => loadData()
-);
+  const [expectedReturn, setExpectedReturn] = useState(0.06);
+  const [inflation, setInflation] = useState(0.025);
+  const [monthlyWithdrawal, setMonthlyWithdrawal] = useState(2000);
 
-const accounts = plannerData.accounts;
+  useEffect(() => {
+    saveData(data);
+  }, [data]);
 
-function updateAccounts(updatedAccounts: PortfolioAccount[]) {
-  const updatedData: PlannerData = {
-    ...plannerData,
-    accounts: updatedAccounts
-  };
+  const totalAssets = data.accounts.reduce((sum, a) => sum + a.balance, 0);
+  const totalDebts = data.debts.reduce((sum, d) => sum + d.balance, 0);
+  const netWorth = totalAssets - totalDebts;
 
-  setPlannerData(updatedData);
-  saveData(updatedData);
-}
-function updateDebts(updatedDebts: Debt[]) {
-  const updatedData: PlannerData = {
-    ...plannerData,
-    debts: updatedDebts
-  };
+  // Simple category mapping for dashboard (can be refined later)
+  const investmentTotal = data.accounts
+    .filter((a) =>
+      ["traditional_ira", "roth_ira", "401k", "roth_401k", "brokerage"].includes(a.type)
+    )
+    .reduce((sum, a) => sum + a.balance, 0);
 
-  setPlannerData(updatedData);
-  saveData(updatedData);
-}
+  const availableCashTotal = data.accounts
+    .filter((a) => a.type === "savings")
+    .reduce((sum, a) => sum + a.balance, 0);
 
-  const totalAssets = accounts.reduce(
-  (total, account) => total + account.balance,
-  0
-);
+  const shortTermTotal = 0; // placeholder until category is added
 
-const totalDebt = plannerData.debts.reduce(
-  (total, debt) => total + debt.balance,
-  0
-);
+  function updateAccounts(accounts: Account[]) {
+    setData((prev) => ({ ...prev, accounts }));
+  }
 
-const estimatedNetWorth = totalAssets - totalDebt;
-
-const investmentTotal = accounts
-  .filter((account) => account.category === "Investments")
-  .reduce((total, account) => total + account.balance, 0);
-
-const availableCashTotal = accounts
-  .filter((account) => account.category === "Available Cash")
-  .reduce((total, account) => total + account.balance, 0);
-
-const shortTermTotal = accounts
-  .filter((account) => account.category === "Short-Term Assets")
-  .reduce((total, account) => total + account.balance, 0);
+  function updateDebts(debts: Debt[]) {
+    setData((prev) => ({ ...prev, debts }));
+  }
 
   return (
     <div className="app-layout">
-      <Sidebar /*Side function, sets the main page depending on clicked item*/ 
-        activePage={activePage}
-        onPageChange={setActivePage}
-      />
+      <Sidebar activePage={activePage} onPageChange={setActivePage} />
       <main className="main-content">
         <h1>{activePage}</h1>
-        {activePage === "Dashboard" ? (
+
+        {activePage === "Dashboard" && (
           <Dashboard
             totalAssets={totalAssets}
             investmentTotal={investmentTotal}
             availableCashTotal={availableCashTotal}
             shortTermTotal={shortTermTotal}
-            totalDebt={totalDebt}
-            estimatedNetWorth={estimatedNetWorth}
+            netWorth={netWorth}
           />
-        ) : activePage === "Calculator" ? (
-          <Calculator
-            savings={savings}
-            withdrawalRate={withdrawalRate}
-            onSavingsChange={setSavings}
-            onWithdrawalRateChange={setWithdrawalRate}
+        )}
+
+        {activePage === "Portfolio" && (
+          <Portfolio
+            accounts={data.accounts}
+            debts={data.debts}
+            onAccountsChange={updateAccounts}
+            onDebtsChange={updateDebts}
           />
-        ) : activePage === "Portfolio" ? (
-          <Portfolio 
-          accounts={accounts}
-          onAccountsChange={updateAccounts}
+        )}
+
+        {activePage === "Projections" && (
+          <Projections
+            investmentTotal={investmentTotal || totalAssets}
+            expectedReturn={expectedReturn}
+            inflation={inflation}
+            monthlyWithdrawal={monthlyWithdrawal}
+            onExpectedReturnChange={setExpectedReturn}
+            onInflationChange={setInflation}
+            onMonthlyWithdrawalChange={setMonthlyWithdrawal}
           />
-        ) : activePage === "Debts" ? (
-          <Debts
-          debts={plannerData.debts}
-          onDebtsChange={updateDebts}
-          />
-         ) : ( 
-          <p>The {activePage} page is coming soon.</p>
         )}
       </main>
     </div>

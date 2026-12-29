@@ -6,15 +6,7 @@ interface DashboardProps {
   investmentTotal: number;
   availableCashTotal: number;
   shortTermTotal: number;
-  totalDebt: number;
-  estimatedNetWorth: number;
-}
-
-function formatCurrency(amount: number) {
-  return amount.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD"
-  });
+  netWorth: number;
 }
 
 function Dashboard({
@@ -22,48 +14,44 @@ function Dashboard({
   investmentTotal,
   availableCashTotal,
   shortTermTotal,
-  totalDebt,
-  estimatedNetWorth
+  netWorth,
 }: DashboardProps) {
+  const fmt = (n: number) =>
+    n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
   return (
     <section>
       <p>Your retirement at a glance.</p>
-
       <div className="dashboard-grid">
         <SummaryCard
-          title="Total Financial Assets"
-          value={formatCurrency(totalAssets)}
-          description="Total value across all recorded accounts"
+          title="Net Worth"
+          value={fmt(netWorth)}
+          description="Assets minus debts"
         />
-
         <SummaryCard
-          title="Total Debt"
-          value={formatCurrency(totalDebt)}
-          description="Outstanding balances across all recorded debts"
+          title="Total Assets"
+          value={fmt(totalAssets)}
+          description="Total value across all accounts"
         />
-
-        <SummaryCard
-          title="Estimated Net Worth"
-          value={formatCurrency(estimatedNetWorth)}
-          description="Recorded account balances minus debts; excludes property and other assets"
-        />
-
         <SummaryCard
           title="Investments"
-          value={formatCurrency(investmentTotal)}
-          description="Long-term investment assets"
+          value={fmt(investmentTotal)}
+          description="Long-term retirement & investment accounts"
         />
-
         <SummaryCard
           title="Available Cash"
-          value={formatCurrency(availableCashTotal)}
+          value={fmt(availableCashTotal)}
           description="Cash available for immediate use"
         />
-
         <SummaryCard
           title="Short-Term Assets"
-          value={formatCurrency(shortTermTotal)}
+          value={fmt(shortTermTotal)}
           description="Interest-earning cash equivalents"
+        />
+        <SummaryCard
+          title="Total Debts"
+          value={fmt(totalAssets - netWorth)}
+          description="Outstanding liabilities"
         />
       </div>
     </section>
